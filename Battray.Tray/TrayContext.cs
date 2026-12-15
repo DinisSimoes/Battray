@@ -27,7 +27,7 @@ internal sealed class TrayContext : ApplicationContext
         "Verde: carregando\n" +
         "Cinza: sem leitura";
 
-    private readonly List<(IBatteryProvider Provider, DeviceKind Kind, NotifyIcon Icon)> _items = [];
+    private readonly List<(IBatteryProvider Provider, Func<BatteryReading?, DeviceKind> Kind, NotifyIcon Icon)> _items = [];
     private readonly ToolStripMenuItem _lastRead = new("Última leitura: --") { Enabled = false };
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _retryTimer;
@@ -50,21 +50,25 @@ internal sealed class TrayContext : ApplicationContext
         menu.Items.Add("Sair", null, (_, _) => ExitThread());
 
         // Ordem de criação = ordem na bandeja (mouse à esquerda, teclado à direita).
-        (IBatteryProvider, DeviceKind)[] devices =
+        // O ícone pode depender da leitura: o do headset muda conforme o aparelho lido.
+        var arctis = new ArctisProvider();
+        (IBatteryProvider, Func<BatteryReading?, DeviceKind>)[] devices =
         [
-            (new RazerProvider(), DeviceKind.Mouse),
-            (LogitechProvider.MxKeys(), DeviceKind.Keyboard),
+            (new RazerProvider(), _ => DeviceKind.Mouse),
+            (LogitechProvider.MxKeys(), _ => DeviceKind.Keyboard),
             // Um só ícone para os dois headsets: o Arctis 9 se estiver ligado, senão os
             // UGREEN por Bluetooth. Sem nenhum ligado, o ícone fica cinzento.
+            // Ícone com microfone para o Arctis; auscultadores para os UGREEN ou nenhum ligado.
             (new FirstAvailableProvider("Headset",
-                new ArctisProvider(),
-                new BluetoothBatteryProvider("UGREEN", "UGREEN HiTune Max5c")), DeviceKind.Headset),
+                arctis,
+                new BluetoothBatteryProvider("UGREEN", "UGREEN HiTune Max5c")),
+             r => r?.DeviceName == arctis.Name ? DeviceKind.Headset : DeviceKind.Headphones),
         ];
         foreach (var (p, kind) in devices)
         {
             var icon = new NotifyIcon
             {
-                Icon = DeviceIcons.Render(null, kind, Style),
+                Icon = DeviceIcons.Render(null, kind(null), Style),
                 Text = $"{p.Name}: lendo…\n{Legend}",
                 ContextMenuStrip = menu,
                 Visible = true,
@@ -135,7 +139,7 @@ internal sealed class TrayContext : ApplicationContext
         else if (_retriesLeft-- > 0) _retryTimer.Start();
     }
 
-    private async Task RefreshOne(IBatteryProvider provider, DeviceKind kind, NotifyIcon icon)
+    private async Task RefreshOne(IBatteryProvider provider, Func<BatteryReading?, DeviceKind> kind, NotifyIcon icon)
     {
         // A leitura HID pode levar alguns segundos: fora da thread da UI.
         BatteryReading? r;
@@ -144,7 +148,7 @@ internal sealed class TrayContext : ApplicationContext
 
         if (r is null) _missing.Add(icon);
         else _missing.Remove(icon);
-        Show(icon, provider, kind, r);
+        Show(icon, provider, kind(r), r);
     }
 
     private static void Show(NotifyIcon icon, IBatteryProvider provider, DeviceKind kind, BatteryReading? r)
@@ -155,7 +159,7 @@ internal sealed class TrayContext : ApplicationContext
 
         string line = r switch
         {
-            null when kind == DeviceKind.Headset => "nenhum ligado",
+            null when kind is DeviceKind.Headset or DeviceKind.Headphones => "nenhum ligado",
             null => "sem resposta",
             { Percent: int p } => $"{p}% {StatusText(r.Status)}",
             _ => r.Detail ?? "sem leitura",

@@ -5,7 +5,13 @@ using Battray.Providers;
 
 namespace Battray.Tray;
 
-public enum DeviceKind { Mouse, Keyboard, Headset }
+public enum DeviceKind
+{
+    Mouse,
+    Keyboard,
+    Headphones, // auscultadores sem microfone
+    Headset,    // headset com microfone
+}
 
 public enum GlyphStyle
 {
@@ -75,7 +81,8 @@ internal static class DeviceIcons
 
     private static string[] Glyph(DeviceKind kind, GlyphStyle style) => (kind, style) switch
     {
-        (DeviceKind.Headset, _) => Headset,
+        (DeviceKind.Headphones, _) => Headphones,
+        (DeviceKind.Headset, _) => HeadsetMic,
         (DeviceKind.Mouse, GlyphStyle.Outline) => MouseOutline,
         (DeviceKind.Mouse, GlyphStyle.Parts) => MouseParts,
         (DeviceKind.Mouse, GlyphStyle.Bar) => MouseShort,
@@ -165,23 +172,44 @@ internal static class DeviceIcons
         Empty,
     ];
 
-    private static readonly string[] Headset =
+    // Auscultadores (ex.: UGREEN): arco e conchas separados, traços de 2 px como o rato e o teclado.
+    private static readonly string[] Headphones =
+    [
+        Empty, Empty,
+        "....########....",
+        "...##########...",
+        "..###......###..",
+        "..##........##..",
+        "..##........##..",
+        Empty,
+        ".###........###.",
+        "####........####",
+        "####........####",
+        "####........####",
+        "####........####",
+        ".###........###.",
+        Empty, Empty,
+    ];
+
+    // Headset com microfone (ex.: Arctis 9): o mesmo desenho, um píxel acima, com o braço do microfone.
+    private static readonly string[] HeadsetMic =
     [
         Empty,
         "....########....",
+        "...##########...",
         "..###......###..",
-        ".##..........##.",
-        ".#............#.",
-        "##............##",
-        "##............##",
+        "..##........##..",
+        "..##........##..",
         Empty,
-        "###..........###",
+        ".###........###.",
         "####........####",
         "####........####",
         "####........####",
         "####........####",
-        "###..........###",
-        Empty, Empty,
+        ".###........###.",
+        "..##............",
+        "...####.........",
+        Empty,
     ];
 
     private static readonly string[] KeyboardSolid =
