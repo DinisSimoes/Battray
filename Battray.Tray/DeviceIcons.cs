@@ -232,6 +232,41 @@ internal static class DeviceIcons
         Empty, Empty, Empty, Empty,
     ];
 
+    /// <summary>
+    /// Imagem do README: um grupo por cor (branco, amarelo, vermelho, verde, cinza),
+    /// com os ícones da bandeja ampliados 4×, no estilo usado pela bandeja.
+    /// </summary>
+    public static void SaveReadmeImage(string file)
+    {
+        BatteryReading?[] states =
+        [
+            new("", 91, ChargeStatus.Discharging),
+            new("", 45, ChargeStatus.Discharging),
+            new("", 12, ChargeStatus.Discharging),
+            new("", 70, ChargeStatus.Charging),
+            null,
+        ];
+        DeviceKind[] kinds = Enum.GetValues<DeviceKind>();
+        const int z = 4, cell = 16 * z, pad = 16, inner = 11, between = 26;
+        int group = kinds.Length * cell + (kinds.Length - 1) * inner;
+
+        using var img = new Bitmap(pad * 2 + states.Length * group + (states.Length - 1) * between, pad * 2 + cell);
+        using var g = Graphics.FromImage(img);
+        g.Clear(ColorTranslator.FromHtml("#1C1C1C"));
+        g.InterpolationMode = InterpolationMode.NearestNeighbor;
+        g.PixelOffsetMode = PixelOffsetMode.Half;
+
+        for (int s = 0; s < states.Length; s++)
+            for (int k = 0; k < kinds.Length; k++)
+            {
+                using var icon = RenderBitmap(states[s], kinds[k], GlyphStyle.Parts, 16);
+                g.DrawImage(icon, pad + s * (group + between) + k * (cell + inner), pad, cell, cell);
+            }
+
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(file))!);
+        img.Save(file, ImageFormat.Png);
+    }
+
     /// <summary>Folha PNG para escolha: uma linha por estilo, tamanho real e ampliado.</summary>
     public static void SaveSheet(string dir)
     {

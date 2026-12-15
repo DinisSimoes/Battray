@@ -1,4 +1,4 @@
-namespace Battray.Tray;
+﻿namespace Battray.Tray;
 
 internal static class Program
 {
@@ -8,6 +8,8 @@ internal static class Program
         // Battray.exe --preview <pasta>: salva PNGs dos ícones (para conferir o visual).
         if (args is ["--preview", var dir]) { Preview.Save(dir); return; }
         if (args is ["--preview-icons", var iconDir]) { DeviceIcons.SaveSheet(iconDir); return; }
+        // Battray.exe --readme-image <arquivo.png>: gera a imagem do README (docs/img/tray-icons.png).
+        if (args is ["--readme-image", var readmeFile]) { DeviceIcons.SaveReadmeImage(readmeFile); return; }
         // Battray.exe --demo: um ícone por estilo na bandeja, para comparar ao vivo.
         if (args is ["--demo"]) { ApplicationConfiguration.Initialize(); Preview.RunDemo(); return; }
 

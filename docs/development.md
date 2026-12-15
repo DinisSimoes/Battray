@@ -54,6 +54,12 @@ dotnet build Battray.Tray
 .\Battray.Tray\bin\Debug\net8.0-windows\Battray.exe --preview-icons preview
 ```
 
+To regenerate the README image (`docs/img/tray-icons.png`), with every device in each color:
+
+```powershell
+.\Battray.Tray\bin\Debug\net8.0-windows\Battray.exe --readme-image docs\img\tray-icons.png
+```
+
 To regenerate the program icon, run `dotnet run` inside `assets/IconGen`.
 
 ## Before publishing
