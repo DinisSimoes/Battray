@@ -5,6 +5,9 @@ IBatteryProvider[] providers =
 [
     new RazerProvider(),
     LogitechProvider.MxKeys(),
+    new FirstAvailableProvider("Headset",
+        new ArctisProvider(),
+        new BluetoothBatteryProvider("UGREEN", "UGREEN HiTune Max5c")),
 ];
 
 foreach (var provider in providers)

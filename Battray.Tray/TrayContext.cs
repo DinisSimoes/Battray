@@ -27,11 +27,13 @@ internal sealed class TrayContext : ApplicationContext
         "Verde: carregando\n" +
         "Cinza: sem leitura";
 
-    private readonly List<(IBatteryProvider Provider, DeviceKind Kind, NotifyIcon Icon)> _items = [];
+    private readonly List<(IBatteryProvider Provider, Func<BatteryReading?, DeviceKind> Kind, NotifyIcon Icon)> _items = [];
     private readonly ToolStripMenuItem _lastRead = new("Última leitura: --") { Enabled = false };
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _retryTimer;
     private readonly System.Windows.Forms.Timer _pinTimer;
+    private readonly System.Windows.Forms.Timer _deviceChangeTimer;
+    private readonly DeviceChangeWindow _deviceWatcher;
     private readonly HashSet<NotifyIcon> _missing = []; // sem resposta na última leitura
     private int _retriesLeft = MaxRetries;
     private bool _busy;
@@ -48,16 +50,25 @@ internal sealed class TrayContext : ApplicationContext
         menu.Items.Add("Sair", null, (_, _) => ExitThread());
 
         // Ordem de criação = ordem na bandeja (mouse à esquerda, teclado à direita).
-        (IBatteryProvider, DeviceKind)[] devices =
+        // O ícone pode depender da leitura: o do headset muda conforme o aparelho lido.
+        var arctis = new ArctisProvider();
+        (IBatteryProvider, Func<BatteryReading?, DeviceKind>)[] devices =
         [
-            (new RazerProvider(), DeviceKind.Mouse),
-            (LogitechProvider.MxKeys(), DeviceKind.Keyboard),
+            (new RazerProvider(), _ => DeviceKind.Mouse),
+            (LogitechProvider.MxKeys(), _ => DeviceKind.Keyboard),
+            // Um só ícone para os dois headsets: o Arctis 9 se estiver ligado, senão os
+            // UGREEN por Bluetooth. Sem nenhum ligado, o ícone fica cinzento.
+            // Ícone com microfone para o Arctis; auscultadores para os UGREEN ou nenhum ligado.
+            (new FirstAvailableProvider("Headset",
+                arctis,
+                new BluetoothBatteryProvider("UGREEN", "UGREEN HiTune Max5c")),
+             r => r?.DeviceName == arctis.Name ? DeviceKind.Headset : DeviceKind.Headphones),
         ];
         foreach (var (p, kind) in devices)
         {
             var icon = new NotifyIcon
             {
-                Icon = DeviceIcons.Render(null, kind, Style),
+                Icon = DeviceIcons.Render(null, kind(null), Style),
                 Text = $"{p.Name}: lendo…\n{Legend}",
                 ContextMenuStrip = menu,
                 Visible = true,
@@ -75,6 +86,12 @@ internal sealed class TrayContext : ApplicationContext
 
         // Ao mudar a escala (DPI) o tamanho do ícone muda: redesenha.
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+
+        // Aparelho ligado ou desligado (USB ou Bluetooth): lê de novo daqui a pouco,
+        // sem esperar pelos 2 minutos. Vários avisos seguidos contam como um só.
+        _deviceChangeTimer = new System.Windows.Forms.Timer { Interval = 3000 };
+        _deviceChangeTimer.Tick += (_, _) => { _deviceChangeTimer.Stop(); RefreshNow(); };
+        _deviceWatcher = new DeviceChangeWindow(() => { _deviceChangeTimer.Stop(); _deviceChangeTimer.Start(); });
 
         RefreshAll();
 
@@ -122,7 +139,7 @@ internal sealed class TrayContext : ApplicationContext
         else if (_retriesLeft-- > 0) _retryTimer.Start();
     }
 
-    private async Task RefreshOne(IBatteryProvider provider, DeviceKind kind, NotifyIcon icon)
+    private async Task RefreshOne(IBatteryProvider provider, Func<BatteryReading?, DeviceKind> kind, NotifyIcon icon)
     {
         // A leitura HID pode levar alguns segundos: fora da thread da UI.
         BatteryReading? r;
@@ -131,7 +148,7 @@ internal sealed class TrayContext : ApplicationContext
 
         if (r is null) _missing.Add(icon);
         else _missing.Remove(icon);
-        Show(icon, provider, kind, r);
+        Show(icon, provider, kind(r), r);
     }
 
     private static void Show(NotifyIcon icon, IBatteryProvider provider, DeviceKind kind, BatteryReading? r)
@@ -142,11 +159,12 @@ internal sealed class TrayContext : ApplicationContext
 
         string line = r switch
         {
+            null when kind is DeviceKind.Headset or DeviceKind.Headphones => "nenhum ligado",
             null => "sem resposta",
             { Percent: int p } => $"{p}% {StatusText(r.Status)}",
             _ => r.Detail ?? "sem leitura",
         };
-        string tip = $"{provider.Name}: {line}\n{Legend}";
+        string tip = $"{r?.DeviceName ?? provider.Name}: {line}\n{Legend}";
         icon.Text = tip.Length > 127 ? tip[..127] : tip;
     }
 
@@ -167,6 +185,8 @@ internal sealed class TrayContext : ApplicationContext
         _timer.Stop();
         _retryTimer.Stop();
         _pinTimer.Stop();
+        _deviceChangeTimer.Stop();
+        _deviceWatcher.DestroyHandle();
         foreach (var (_, _, icon) in _items)
         {
             icon.Visible = false; // remove da bandeja na hora, sem "ícone fantasma"
@@ -216,6 +236,28 @@ internal static class TrayPin
             return (found >= iconCount, changed);
         }
         catch { return (true, false); }
+    }
+}
+
+/// <summary>
+/// Janela invisível que só serve para receber WM_DEVICECHANGE: o Windows avisa
+/// todas as janelas quando um aparelho USB ou Bluetooth aparece ou desaparece.
+/// </summary>
+internal sealed class DeviceChangeWindow : NativeWindow
+{
+    private const int WmDeviceChange = 0x0219;
+    private readonly Action _onChange;
+
+    public DeviceChangeWindow(Action onChange)
+    {
+        _onChange = onChange;
+        CreateHandle(new CreateParams());
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WmDeviceChange) _onChange();
+        base.WndProc(ref m);
     }
 }
 
