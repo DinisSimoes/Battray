@@ -4,7 +4,7 @@
 
 **Português** · [English](README.en.md)
 
-Mostra na bandeja do Windows a bateria do mouse **Logitech PRO X Superlight 2** e do teclado **AULA F75**, sem precisar do G HUB nem do driver da AULA.
+Mostra na bandeja do Windows a bateria do mouse **Logitech PRO X Superlight 2**, do teclado **AULA F75** e de **fones Bluetooth** de qualquer marca, sem precisar do G HUB nem do driver da AULA.
 
 ![Ícones da bandeja em cada estado](docs/img/tray-icons.png)
 
@@ -30,6 +30,7 @@ Há também uma versão de terminal, que lê uma vez e sai:
 > Battray-cli.exe
 Superlight 2: 89% (descarregando)
 AULA F75: 88% (descarregando)
+Fone: não encontrado / sem resposta
 ```
 
 ## Dispositivos compatíveis
@@ -39,8 +40,11 @@ AULA F75: 88% (descarregando)
 | Logitech PRO X Superlight 2 | receptor LIGHTSPEED | `046D:C547` |
 | Logitech PRO X Superlight 2 | cabo USB | `046D:C094` |
 | AULA F75 | dongle 2.4 GHz | `3554:FA09` |
+| Fones e headsets Bluetooth | Bluetooth | qualquer marca |
 
 O F75 só é lido com a chave em **2.4 GHz**. Os modos Bluetooth e cabo não são suportados. Outros modelos das mesmas marcas não foram testados.
+
+O ícone do fone mostra a bateria que o próprio Windows guarda para aparelhos Bluetooth, a mesma de **Configurações > Bluetooth e dispositivos**. Funciona com qualquer fone que informe a bateria ao Windows. Com nenhum fone conectado, o ícone fica cinza. Com mais de um, vale o primeiro encontrado. A dica do ícone mostra o nome do fone.
 
 ## Compilar
 
@@ -68,6 +72,8 @@ Para abrir mesmo assim, clique em **Mais informações** e depois em **Executar 
 **Um ícone fica cinza logo depois do login.** O dispositivo provavelmente está dormindo ou o dongle ainda não respondeu. O Battray tenta de novo a cada 5 segundos, até 12 vezes, e depois a cada 2 minutos.
 
 **O F75 para em 99% no cabo.** É como o teclado informa a carga. No nosso teste, ele só passou a 100% depois de tirar e recolocar o cabo.
+
+**O ícone do fone fica cinza com o fone conectado.** Confira se o Windows mostra a bateria dele em Configurações > Bluetooth e dispositivos. Se o Windows não mostra, o fone não informa a bateria e o Battray também não consegue ler.
 
 **Não vejo os ícones.** O Windows 11 esconde ícones novos na setinha `^`. Arraste-os para a barra de tarefas para deixá-los sempre visíveis.
 

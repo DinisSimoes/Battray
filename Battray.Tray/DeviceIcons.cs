@@ -1,11 +1,11 @@
-using System.Drawing.Drawing2D;
+﻿using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
 using Battray.Providers;
 
 namespace Battray.Tray;
 
-public enum DeviceKind { Mouse, Keyboard }
+public enum DeviceKind { Mouse, Keyboard, Headphones }
 
 public enum GlyphStyle
 {
@@ -16,7 +16,7 @@ public enum GlyphStyle
     Bar,       // 5: silhueta + barrinha de nível
 }
 
-/// <summary>Ícones 16×16 de mouse e teclado, desenhados pixel a pixel. A cor indica o nível.</summary>
+/// <summary>Ícones 16×16 de mouse, teclado e fone, desenhados pixel a pixel. A cor indica o nível.</summary>
 internal static class DeviceIcons
 {
     private static readonly Color White = Color.White;
@@ -75,6 +75,7 @@ internal static class DeviceIcons
 
     private static string[] Glyph(DeviceKind kind, GlyphStyle style) => (kind, style) switch
     {
+        (DeviceKind.Headphones, _) => Headphones,
         (DeviceKind.Mouse, GlyphStyle.Outline) => MouseOutline,
         (DeviceKind.Mouse, GlyphStyle.Parts) => MouseParts,
         (DeviceKind.Mouse, GlyphStyle.Bar) => MouseShort,
@@ -162,6 +163,26 @@ internal static class DeviceIcons
         "....########....",
         ".....######.....",
         Empty,
+    ];
+
+    // Fone: arco e conchas separados, com traços de 2 px como o mouse e o teclado.
+    // Um desenho só, usado em todos os estilos.
+    private static readonly string[] Headphones =
+    [
+        Empty, Empty,
+        "....########....",
+        "...##########...",
+        "..###......###..",
+        "..##........##..",
+        "..##........##..",
+        Empty,
+        ".###........###.",
+        "####........####",
+        "####........####",
+        "####........####",
+        "####........####",
+        ".###........###.",
+        Empty, Empty,
     ];
 
     private static readonly string[] KeyboardSolid =

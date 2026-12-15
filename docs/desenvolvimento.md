@@ -37,6 +37,14 @@ $env:BATTRAY_DEBUG = '1'
 dotnet run --project Battray.Cli
 ```
 
+## Leitura dos fones Bluetooth
+
+O fone não usa protocolo de fabricante. O Windows guarda a bateria de aparelhos Bluetooth na propriedade `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2` de um dos nós `BTHENUM` do aparelho, em geral o do perfil Hands-Free. O `BluetoothBatteryProvider` lê essa propriedade pela SetupAPI.
+
+O valor continua guardado depois que o fone é desconectado. Por isso o fone só conta como conectado quando existe uma saída de áudio (classe `AudioEndpoint`) presente no mesmo contêiner de dispositivo (`ContainerId`).
+
+Além da leitura a cada 2 minutos, a bandeja recebe `WM_DEVICECHANGE` e lê tudo de novo 3 segundos depois de um dispositivo USB ou Bluetooth ser conectado ou desconectado.
+
 ## Ícones
 
 Os ícones da bandeja são desenhados em uma grade de 16×16, porque é esse o tamanho deles com a tela em 100% de escala. Para gerar uma imagem com todos os estilos e estados:

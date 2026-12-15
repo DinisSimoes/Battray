@@ -31,6 +31,8 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ToolStripMenuItem _lastRead = new("Última leitura: --") { Enabled = false };
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _retryTimer;
+    private readonly System.Windows.Forms.Timer _deviceChangeTimer;
+    private readonly DeviceChangeWindow _deviceWatcher;
     private readonly HashSet<NotifyIcon> _missing = []; // sem resposta na última leitura
     private int _retriesLeft = MaxRetries;
     private bool _busy;
@@ -51,6 +53,8 @@ internal sealed class TrayContext : ApplicationContext
         [
             (new LogitechProvider(), DeviceKind.Mouse),
             (new AulaProvider(), DeviceKind.Keyboard),
+            // Fone ou headset Bluetooth de qualquer marca; cinza quando nenhum está conectado.
+            (new BluetoothBatteryProvider(), DeviceKind.Headphones),
         ];
         foreach (var (p, kind) in devices)
         {
@@ -74,6 +78,12 @@ internal sealed class TrayContext : ApplicationContext
 
         // Ao mudar a escala (DPI) o tamanho do ícone muda: redesenha.
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+
+        // Dispositivo conectado ou desconectado (USB ou Bluetooth): lê de novo em 3 s,
+        // sem esperar os 2 minutos. Vários avisos seguidos contam como um só.
+        _deviceChangeTimer = new System.Windows.Forms.Timer { Interval = 3000 };
+        _deviceChangeTimer.Tick += (_, _) => { _deviceChangeTimer.Stop(); RefreshNow(); };
+        _deviceWatcher = new DeviceChangeWindow(() => { _deviceChangeTimer.Stop(); _deviceChangeTimer.Start(); });
 
         RefreshAll();
     }
@@ -124,11 +134,17 @@ internal sealed class TrayContext : ApplicationContext
 
         string line = r switch
         {
+            null when kind == DeviceKind.Headphones => "nenhum conectado",
             null => "sem resposta",
-            { Percent: int p } => $"{p}% {StatusText(r.Status)}",
+            { Percent: int p } => $"{p}% {StatusText(r.Status)}".TrimEnd(),
             _ => r.Detail ?? "sem leitura",
         };
-        string tip = $"{provider.Name}: {line}\n{Legend}";
+        // O nome vem da leitura: no fone é o nome do aparelho no Windows, que pode ser
+        // longo. Encurta o nome para a legenda caber nos 127 caracteres da dica.
+        string name = r?.DeviceName ?? provider.Name;
+        int room = 127 - $": {line}\n{Legend}".Length;
+        if (name.Length > room) name = name[..Math.Max(1, room - 1)] + "…";
+        string tip = $"{name}: {line}\n{Legend}";
         icon.Text = tip.Length > 127 ? tip[..127] : tip;
     }
 
@@ -148,6 +164,8 @@ internal sealed class TrayContext : ApplicationContext
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         _timer.Stop();
         _retryTimer.Stop();
+        _deviceChangeTimer.Stop();
+        _deviceWatcher.DestroyHandle();
         foreach (var (_, _, icon) in _items)
         {
             icon.Visible = false; // remove da bandeja na hora, sem "ícone fantasma"
@@ -155,6 +173,28 @@ internal sealed class TrayContext : ApplicationContext
             icon.Dispose();
         }
         base.ExitThreadCore();
+    }
+}
+
+/// <summary>
+/// Janela invisível que só recebe WM_DEVICECHANGE: o Windows avisa todas as janelas
+/// quando um dispositivo USB ou Bluetooth aparece ou some.
+/// </summary>
+internal sealed class DeviceChangeWindow : NativeWindow
+{
+    private const int WmDeviceChange = 0x0219;
+    private readonly Action _onChange;
+
+    public DeviceChangeWindow(Action onChange)
+    {
+        _onChange = onChange;
+        CreateHandle(new CreateParams());
+    }
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == WmDeviceChange) _onChange();
+        base.WndProc(ref m);
     }
 }
 

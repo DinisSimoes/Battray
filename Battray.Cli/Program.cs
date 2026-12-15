@@ -5,6 +5,7 @@ IBatteryProvider[] providers =
 [
     new LogitechProvider(),
     new AulaProvider(),
+    new BluetoothBatteryProvider(),
 ];
 
 foreach (var provider in providers)

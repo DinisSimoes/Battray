@@ -4,7 +4,7 @@
 
 [Português](README.md) · **English**
 
-Shows the battery level of the **Logitech PRO X Superlight 2** mouse and the **AULA F75** keyboard in the Windows system tray, without G HUB or the AULA driver.
+Shows the battery level of the **Logitech PRO X Superlight 2** mouse, the **AULA F75** keyboard and **Bluetooth headphones** of any brand in the Windows system tray, without G HUB or the AULA driver.
 
 ![Tray icons in each state](docs/img/tray-icons.png)
 
@@ -32,6 +32,7 @@ There is also a terminal version, which reads once and exits:
 > Battray-cli.exe
 Superlight 2: 89% (descarregando)
 AULA F75: 88% (descarregando)
+Fone: não encontrado / sem resposta
 ```
 
 ## Supported devices
@@ -41,8 +42,11 @@ AULA F75: 88% (descarregando)
 | Logitech PRO X Superlight 2 | LIGHTSPEED receiver | `046D:C547` |
 | Logitech PRO X Superlight 2 | USB cable | `046D:C094` |
 | AULA F75 | 2.4 GHz dongle | `3554:FA09` |
+| Bluetooth headphones and headsets | Bluetooth | any brand |
 
 The F75 is only read with its switch set to **2.4 GHz**. Bluetooth and wired modes are not supported. Other models from the same brands have not been tested.
+
+The headphones icon shows the battery level Windows itself keeps for Bluetooth devices, the same one shown in **Settings > Bluetooth & devices**. It works with any headphones that report their battery to Windows. With no headphones connected, the icon is gray. With more than one, the first one found is shown. The icon's tooltip shows the headphones' name.
 
 ## Build
 
@@ -70,6 +74,8 @@ To open it anyway, click **More info** and then **Run anyway**. If you would rat
 **An icon stays gray right after login.** The device is probably asleep, or the dongle has not answered yet. Battray tries again every 5 seconds, up to 12 times, and then every 2 minutes.
 
 **The F75 stops at 99% while plugged in.** That is how the keyboard reports its charge. In our test it only moved to 100% after the cable was unplugged and plugged back in.
+
+**The headphones icon stays gray while they are connected.** Check whether Windows shows their battery in Settings > Bluetooth & devices. If Windows does not, the headphones do not report it, and Battray cannot read it either.
 
 **I can't see the icons.** Windows 11 hides new icons behind the `^` arrow. Drag them to the taskbar to keep them visible.
 
