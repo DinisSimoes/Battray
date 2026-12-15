@@ -1,0 +1,13 @@
+<Project>
+
+  <!-- Informações comuns a todos os executáveis (dica do Explorer, Propriedades > Detalhes).
+       A descrição de cada um fica em AssemblyTitle, no .csproj dele. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <Product>Battray</Product>
+    <Company>Dellabeneta Labs</Company>
+    <Copyright>© 2026 Dellabeneta Labs</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+</Project>
