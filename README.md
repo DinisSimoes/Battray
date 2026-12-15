@@ -4,7 +4,7 @@
 
 **Português** · [English](README.en.md)
 
-Mostra na bandeja do Windows a bateria do mouse **Razer DeathAdder V2 Pro** e do teclado **Logitech MX Keys**, sem precisar do Razer Synapse nem do Logi Options+.
+Mostra na bandeja do Windows a bateria do mouse **Razer DeathAdder V2 Pro**, do teclado **Logitech MX Keys** e do headset (**SteelSeries Arctis 9** ou **UGREEN HiTune Max5c**), sem precisar do Razer Synapse, do Logi Options+ nem do SteelSeries GG.
 
 Fork de [dellabeneta/Battray](https://github.com/dellabeneta/Battray), que lia o Logitech PRO X Superlight 2 e o AULA F75. O código desses dois continua no projeto (`LogitechProvider.Superlight2()` e `AulaProvider`), só não está ligado na bandeja.
 
@@ -32,6 +32,7 @@ Há também uma versão de terminal, que lê uma vez e sai:
 > Battray-cli.exe
 DeathAdder: 18% (descarregando)
 MX Keys: 50% (descarregando)
+Arctis 9: 100% (carga completa)
 ```
 
 ## Dispositivos compatíveis
@@ -43,8 +44,12 @@ MX Keys: 50% (descarregando)
 | Logitech MX Keys | receptor Unifying | `046D:C52B` / `046D:C532` |
 | Logitech MX Keys | receptor Bolt | `046D:C548` |
 | Logitech MX Keys | Bluetooth | `046D:B35B` |
+| SteelSeries Arctis 9 | dongle sem fios | `1038:12C0` |
+| UGREEN HiTune Max5c | Bluetooth | — |
 
 Testado com o DeathAdder V2 Pro pelo dongle e o MX Keys (tamanho normal, PT-PT) pelo receptor Unifying. O MX Keys informa a bateria por faixas (por exemplo 50%), não ao ponto percentual.
+
+O headset tem um só ícone: mostra o Arctis 9 se estiver ligado, senão os UGREEN. Sem nenhum ligado, o ícone fica cinzento. A bateria dos UGREEN é a que o próprio Windows guarda para aparelhos Bluetooth (a de Definições > Bluetooth). Quando um aparelho USB ou Bluetooth é ligado ou desligado, o Battray lê tudo de novo após 3 segundos.
 
 ## Compilar
 

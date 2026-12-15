@@ -4,7 +4,7 @@
 
 [Português](README.md) · **English**
 
-Shows the battery level of the **Razer DeathAdder V2 Pro** mouse and the **Logitech MX Keys** keyboard in the Windows system tray, without Razer Synapse or Logi Options+.
+Shows the battery level of the **Razer DeathAdder V2 Pro** mouse, the **Logitech MX Keys** keyboard and the headset (**SteelSeries Arctis 9** or **UGREEN HiTune Max5c**) in the Windows system tray, without Razer Synapse, Logi Options+ or SteelSeries GG.
 
 Fork of [dellabeneta/Battray](https://github.com/dellabeneta/Battray), which read the Logitech PRO X Superlight 2 and the AULA F75. The code for those two is still here (`LogitechProvider.Superlight2()` and `AulaProvider`), just not wired into the tray.
 
@@ -34,6 +34,7 @@ There is also a terminal version, which reads once and exits:
 > Battray-cli.exe
 DeathAdder: 18% (descarregando)
 MX Keys: 50% (descarregando)
+Arctis 9: 100% (carga completa)
 ```
 
 ## Supported devices
@@ -45,8 +46,12 @@ MX Keys: 50% (descarregando)
 | Logitech MX Keys | Unifying receiver | `046D:C52B` / `046D:C532` |
 | Logitech MX Keys | Bolt receiver | `046D:C548` |
 | Logitech MX Keys | Bluetooth | `046D:B35B` |
+| SteelSeries Arctis 9 | wireless dongle | `1038:12C0` |
+| UGREEN HiTune Max5c | Bluetooth | — |
 
 Tested with the DeathAdder V2 Pro on its dongle and the MX Keys (full size, PT-PT) on a Unifying receiver. The MX Keys reports battery in steps (for example 50%), not to the exact percent.
+
+The headset has a single icon: it shows the Arctis 9 when it is on, otherwise the UGREEN. With neither connected, the icon is gray. The UGREEN battery is the one Windows itself keeps for Bluetooth devices (the one in Settings > Bluetooth). When a USB or Bluetooth device is connected or disconnected, Battray reads everything again after 3 seconds.
 
 ## Build
 
