@@ -4,7 +4,9 @@
 
 **Português** · [English](README.en.md)
 
-Mostra na bandeja do Windows a bateria do mouse **Logitech PRO X Superlight 2** e do teclado **AULA F75**, sem precisar do G HUB nem do driver da AULA.
+Mostra na bandeja do Windows a bateria do mouse **Razer DeathAdder V2 Pro** e do teclado **Logitech MX Keys**, sem precisar do Razer Synapse nem do Logi Options+.
+
+Fork de [dellabeneta/Battray](https://github.com/dellabeneta/Battray), que lia o Logitech PRO X Superlight 2 e o AULA F75. O código desses dois continua no projeto (`LogitechProvider.Superlight2()` e `AulaProvider`), só não está ligado na bandeja.
 
 ![Ícones da bandeja em cada estado](docs/img/tray-icons.png)
 
@@ -28,19 +30,21 @@ Há também uma versão de terminal, que lê uma vez e sai:
 
 ```
 > Battray-cli.exe
-Superlight 2: 89% (descarregando)
-AULA F75: 88% (descarregando)
+DeathAdder: 18% (descarregando)
+MX Keys: 50% (descarregando)
 ```
 
 ## Dispositivos compatíveis
 
 | Dispositivo | Conexão | USB (VID:PID) |
 |---|---|---|
-| Logitech PRO X Superlight 2 | receptor LIGHTSPEED | `046D:C547` |
-| Logitech PRO X Superlight 2 | cabo USB | `046D:C094` |
-| AULA F75 | dongle 2.4 GHz | `3554:FA09` |
+| Razer DeathAdder V2 Pro | dongle HyperSpeed | `1532:007D` |
+| Razer DeathAdder V2 Pro | cabo USB | `1532:007C` |
+| Logitech MX Keys | receptor Unifying | `046D:C52B` / `046D:C532` |
+| Logitech MX Keys | receptor Bolt | `046D:C548` |
+| Logitech MX Keys | Bluetooth | `046D:B35B` |
 
-O F75 só é lido com a chave em **2.4 GHz**. Os modos Bluetooth e cabo não são suportados. Outros modelos das mesmas marcas não foram testados.
+Testado com o DeathAdder V2 Pro pelo dongle e o MX Keys (tamanho normal, PT-PT) pelo receptor Unifying. O MX Keys informa a bateria por faixas (por exemplo 50%), não ao ponto percentual.
 
 ## Compilar
 

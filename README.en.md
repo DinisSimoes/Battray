@@ -4,7 +4,9 @@
 
 [Português](README.md) · **English**
 
-Shows the battery level of the **Logitech PRO X Superlight 2** mouse and the **AULA F75** keyboard in the Windows system tray, without G HUB or the AULA driver.
+Shows the battery level of the **Razer DeathAdder V2 Pro** mouse and the **Logitech MX Keys** keyboard in the Windows system tray, without Razer Synapse or Logi Options+.
+
+Fork of [dellabeneta/Battray](https://github.com/dellabeneta/Battray), which read the Logitech PRO X Superlight 2 and the AULA F75. The code for those two is still here (`LogitechProvider.Superlight2()` and `AulaProvider`), just not wired into the tray.
 
 ![Tray icons in each state](docs/img/tray-icons.png)
 
@@ -30,19 +32,21 @@ There is also a terminal version, which reads once and exits:
 
 ```
 > Battray-cli.exe
-Superlight 2: 89% (descarregando)
-AULA F75: 88% (descarregando)
+DeathAdder: 18% (descarregando)
+MX Keys: 50% (descarregando)
 ```
 
 ## Supported devices
 
 | Device | Connection | USB (VID:PID) |
 |---|---|---|
-| Logitech PRO X Superlight 2 | LIGHTSPEED receiver | `046D:C547` |
-| Logitech PRO X Superlight 2 | USB cable | `046D:C094` |
-| AULA F75 | 2.4 GHz dongle | `3554:FA09` |
+| Razer DeathAdder V2 Pro | HyperSpeed dongle | `1532:007D` |
+| Razer DeathAdder V2 Pro | USB cable | `1532:007C` |
+| Logitech MX Keys | Unifying receiver | `046D:C52B` / `046D:C532` |
+| Logitech MX Keys | Bolt receiver | `046D:C548` |
+| Logitech MX Keys | Bluetooth | `046D:B35B` |
 
-The F75 is only read with its switch set to **2.4 GHz**. Bluetooth and wired modes are not supported. Other models from the same brands have not been tested.
+Tested with the DeathAdder V2 Pro on its dongle and the MX Keys (full size, PT-PT) on a Unifying receiver. The MX Keys reports battery in steps (for example 50%), not to the exact percent.
 
 ## Build
 
