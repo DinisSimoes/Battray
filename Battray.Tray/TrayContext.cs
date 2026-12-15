@@ -31,6 +31,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ToolStripMenuItem _lastRead = new("Última leitura: --") { Enabled = false };
     private readonly System.Windows.Forms.Timer _timer;
     private readonly System.Windows.Forms.Timer _retryTimer;
+    private readonly System.Windows.Forms.Timer _pinTimer;
     private readonly HashSet<NotifyIcon> _missing = []; // sem resposta na última leitura
     private int _retriesLeft = MaxRetries;
     private bool _busy;
@@ -76,6 +77,23 @@ internal sealed class TrayContext : ApplicationContext
         SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
 
         RefreshAll();
+
+        // O Windows 11 esconde ícones novos atrás da seta "^". Fixa os nossos na barra,
+        // depois de o Explorer registar os ícones (leva alguns segundos).
+        var pinTries = 0;
+        _pinTimer = new System.Windows.Forms.Timer { Interval = 3000 };
+        _pinTimer.Tick += (_, _) =>
+        {
+            var (done, changed) = TrayPin.PinOwnIcons(_items.Count);
+            if (changed)
+            {
+                // O Explorer só lê IsPromoted quando o ícone é adicionado: recria os ícones.
+                foreach (var (_, _, icon) in _items) icon.Visible = false;
+                foreach (var (_, _, icon) in _items) icon.Visible = true;
+            }
+            if (done || ++pinTries >= 10) _pinTimer.Stop();
+        };
+        _pinTimer.Start();
     }
 
     /// <summary>Pedido do usuário: lê tudo e volta a ter direito às tentativas rápidas.</summary>
@@ -148,6 +166,7 @@ internal sealed class TrayContext : ApplicationContext
         SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
         _timer.Stop();
         _retryTimer.Stop();
+        _pinTimer.Stop();
         foreach (var (_, _, icon) in _items)
         {
             icon.Visible = false; // remove da bandeja na hora, sem "ícone fantasma"
@@ -155,6 +174,48 @@ internal sealed class TrayContext : ApplicationContext
             icon.Dispose();
         }
         base.ExitThreadCore();
+    }
+}
+
+/// <summary>
+/// Fixa os ícones do Battray na barra de tarefas (Windows 11 22H2 ou mais recente).
+/// O Explorer guarda cada ícone da bandeja em HKCU\Control Panel\NotifyIconSettings,
+/// com o caminho do executável; o valor IsPromoted = 1 deixa o ícone sempre visível.
+/// Só mexe em entradas sem IsPromoted: se o usuário desafixar um ícone nas
+/// configurações, o Windows grava IsPromoted = 0 e essa escolha é respeitada.
+/// </summary>
+internal static class TrayPin
+{
+    private const string SettingsKey = @"Control Panel\NotifyIconSettings";
+
+    /// <summary>
+    /// Done = já encontrou as entradas de todos os ícones; Changed = fixou algum agora.
+    /// </summary>
+    public static (bool Done, bool Changed) PinOwnIcons(int iconCount)
+    {
+        try
+        {
+            using var root = Registry.CurrentUser.OpenSubKey(SettingsKey);
+            if (root is null) return (true, false); // Windows sem esse recurso: nada a fazer
+
+            int found = 0;
+            bool changed = false;
+            foreach (var name in root.GetSubKeyNames())
+            {
+                using var k = root.OpenSubKey(name, writable: true);
+                if (k?.GetValue("ExecutablePath") is not string path ||
+                    !string.Equals(path, Environment.ProcessPath, StringComparison.OrdinalIgnoreCase)) continue;
+
+                found++;
+                if (k.GetValue("IsPromoted") is null)
+                {
+                    k.SetValue("IsPromoted", 1, RegistryValueKind.DWord);
+                    changed = true;
+                }
+            }
+            return (found >= iconCount, changed);
+        }
+        catch { return (true, false); }
     }
 }
 
