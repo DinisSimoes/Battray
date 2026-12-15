@@ -3,8 +3,8 @@
 // Lista de módulos. Para suportar um novo dispositivo, basta adicionar aqui.
 IBatteryProvider[] providers =
 [
-    new LogitechProvider(),
-    new AulaProvider(),
+    new RazerProvider(),
+    LogitechProvider.MxKeys(),
 ];
 
 foreach (var provider in providers)

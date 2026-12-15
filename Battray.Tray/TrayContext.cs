@@ -19,7 +19,7 @@ internal sealed class TrayContext : ApplicationContext
     private static readonly GlyphStyle Style = GlyphStyle.Parts; // escolhido: 3 · peças
 
     // Legenda mostrada na dica. O Windows limita a dica a 127 caracteres: com a
-    // primeira linha mais longa ("Superlight 2: 100% carga completa") dá 127 exatos.
+    // primeira linha mais longa ("DeathAdder: 100% carga completa") dá 125.
     private const string Legend =
         "Branco: acima de 50%\n" +
         "Amarelo: 21 a 50%\n" +
@@ -49,8 +49,8 @@ internal sealed class TrayContext : ApplicationContext
         // Ordem de criação = ordem na bandeja (mouse à esquerda, teclado à direita).
         (IBatteryProvider, DeviceKind)[] devices =
         [
-            (new LogitechProvider(), DeviceKind.Mouse),
-            (new AulaProvider(), DeviceKind.Keyboard),
+            (new RazerProvider(), DeviceKind.Mouse),
+            (LogitechProvider.MxKeys(), DeviceKind.Keyboard),
         ];
         foreach (var (p, kind) in devices)
         {
