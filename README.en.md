@@ -57,6 +57,14 @@ dotnet publish Battray.Cli -c Release -r win-x64 --self-contained false -p:Publi
 
 Use the executables in the `dist` folder. To run on another PC, install the .NET 8 Desktop Runtime there, or build with `--self-contained true` for a larger file with no dependencies.
 
+## Windows warning on first run
+
+The first time you open the executables from the Releases page, Windows may show the message **"Windows protected your PC"**. It appears because the files are not digitally signed.
+
+Battray is a small project made for personal use, and the cost of a signing certificate would not make sense for it.
+
+To open it anyway, click **More info** and then **Run anyway**. If you would rather not trust a prebuilt executable, all the code is here and you can build your own, as explained above.
+
 ## Common questions
 
 **An icon stays gray right after login.** The device is probably asleep, or the dongle has not answered yet. Battray tries again every 5 seconds, up to 12 times, and then every 2 minutes.
